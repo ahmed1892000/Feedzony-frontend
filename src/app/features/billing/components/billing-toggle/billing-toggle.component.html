@@ -1,0 +1,22 @@
+<div class="billing-toggle" role="radiogroup" aria-label="Billing interval">
+  <button
+    type="button"
+    role="radio"
+    [attr.aria-checked]="cycle() === 'MONTHLY'"
+    [class.active]="cycle() === 'MONTHLY'"
+    (click)="cycleChange.emit('MONTHLY')"
+  >
+    Monthly
+  </button>
+  <button
+    type="button"
+    role="radio"
+    [attr.aria-checked]="cycle() === 'YEARLY'"
+    [class.active]="cycle() === 'YEARLY'"
+    [disabled]="!yearlyEnabled()"
+    [attr.aria-label]="yearlyEnabled() ? 'Yearly billing' : 'Yearly billing unavailable'"
+    (click)="cycleChange.emit('YEARLY')"
+  >
+    Yearly
+  </button>
+</div>

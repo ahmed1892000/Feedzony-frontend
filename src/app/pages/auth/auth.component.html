@@ -19,27 +19,8 @@
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M4 16l5-5 3 3 6-7M4 20h16" /></svg>
         </div>
-        <span class="brand-name">Feedzony <small>Intelligence</small></span>
-        @if (mode() === 'login') {
-          <span class="header-badges">
-            <span class="status-badge soc"><b></b> SOC-2 Type II</span>
-            <span class="status-badge"><b></b> Enterprise SAML</span>
-            <span class="status-badge"><b></b> 256-bit AES</span>
-          </span>
-        } @else {
-          <span class="header-badges register-badges">
-            <span class="status-badge soc"><b></b> SOC-2 Type II</span>
-            <span class="status-badge"><b></b> Enterprise SAML</span>
-          </span>
-        }
+        <span class="brand-name">Feedzony</span>
       </header>
-
-      @if (mode() === 'register') {
-        <div class="security-line register-security">
-          <span class="security-shield">◎</span> Enterprise SAML &amp; 256-bit AES
-          <span class="security-rating">▣ 99.99% SLA</span>
-        </div>
-      }
 
       <nav class="mode-tabs" role="tablist" aria-label="Account action">
         <button type="button" role="tab" [attr.aria-selected]="mode() === 'login'" [class.active]="mode() === 'login'" (click)="selectMode('login')">Sign In</button>
@@ -48,18 +29,31 @@
       </nav>
 
       @if (errorMessage()) { <p class="error-message" role="alert">{{ errorMessage() }}</p> }
+      @if (mode() === 'register' && canRetryRegistration()) {
+        <button class="retry-button" type="button" [disabled]="isLoading()" (click)="retryRegistration()">
+          {{ isLoading() ? 'Retrying…' : 'Try registration again' }}
+        </button>
+      }
       @if (successMessage()) { <p class="success-message" role="status">{{ successMessage() }}</p> }
 
       @if (mode() === 'login') {
         <h1 id="auth-title">Welcome back to Feedzony</h1>
-        <p class="description">Enter your credentials to access your feedback intelligence<br class="desktop-break"> workspace.</p>
-        <div class="divider"><span>OR CONTINUE WITH WORK EMAIL</span></div>
+        <p class="description">Choose your account type, then sign in to continue.</p>
+        <div class="login-role-options" role="group" aria-label="Sign in as">
+          <button type="button" class="login-role" [class.selected]="loginAccountType() === 'CUSTOMER'" [attr.aria-pressed]="loginAccountType() === 'CUSTOMER'" (click)="selectLoginAccountType('CUSTOMER')">
+            <strong>Customer</strong><small>Submit reviews with a business link</small>
+          </button>
+          <button type="button" class="login-role" [class.selected]="loginAccountType() === 'BUSINESS_OWNER'" [attr.aria-pressed]="loginAccountType() === 'BUSINESS_OWNER'" (click)="selectLoginAccountType('BUSINESS_OWNER')">
+            <strong>Business owner</strong><small>Manage your feedback projects</small>
+          </button>
+        </div>
+        <div class="divider"><span>SIGN IN WITH EMAIL</span></div>
 
         <form [formGroup]="loginForm" (ngSubmit)="login()">
-          <label for="login-email">Work Email Address</label>
+          <label for="login-email">Email Address</label>
           <div class="input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
-            <input id="login-email" type="email" autocomplete="email" formControlName="email" placeholder="alex.morgan@acmecorp.com" />
+            <input id="login-email" type="email" autocomplete="email" formControlName="email" placeholder="you@example.com" />
           </div>
           @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) { <small class="field-error">Enter a valid email address.</small> }
 
@@ -74,7 +68,6 @@
           @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) { <small class="field-error">Password must be 8–128 characters.</small> }
 
           <div class="login-options">
-            <label class="check-row"><input type="checkbox" checked /><span>Keep me signed in for 30 days</span></label>
             <button type="button" class="text-button" (click)="selectMode('reset')">Forgot password?</button>
           </div>
 
@@ -83,19 +76,15 @@
           </button>
         </form>
 
-        <div class="mfa-note">
-          <span class="mfa-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-5"/></svg></span>
-          <span>Protected by enterprise multi-factor authentication (MFA).<br><small>Biometric keys and hardware FIDO2 supported.</small></span>
-        </div>
-        <p class="create-account">Don't have an enterprise account? <button type="button" (click)="selectMode('register')">Create account</button></p>
+        <p class="create-account">New to Feedzony? <button type="button" (click)="selectMode('register')">Create account</button></p>
       } @else if (mode() === 'register') {
-        <h1 id="auth-title" class="register-title">Create your Feedzony account</h1>
-        <p class="description register-description">Join thousands of brands and customers sharing authentic feedback.</p>
+        <h1 id="auth-title" class="register-title">Create a {{ accountType() === 'CUSTOMER' ? 'customer' : 'business owner' }} account</h1>
+        <p class="description register-description">Choose how you want to use Feedzony. New accounts start as customers.</p>
         <p class="account-label">I want to use Feedzony as</p>
         <div class="account-types">
           <button type="button" class="account-type" [class.selected]="accountType() === 'CUSTOMER'" [attr.aria-pressed]="accountType() === 'CUSTOMER'" (click)="selectAccountType('CUSTOMER')">
             <span class="account-icon customer-icon"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 108 0 4 4 0 00-8 0zM4 21c0-4 3-7 7-7h2c4 0 7 3 7 7"/></svg></span>
-            <span><strong>Customer</strong><small>Submit feedback &amp; track reviews</small></span>
+            <span><strong>Customer</strong><small>Submit a review using a business link</small></span>
             @if (accountType() === 'CUSTOMER') { <b class="check-mark">✓</b> }
           </button>
           <button type="button" class="account-type" [class.selected]="accountType() === 'BUSINESS_OWNER'" [attr.aria-pressed]="accountType() === 'BUSINESS_OWNER'" (click)="selectAccountType('BUSINESS_OWNER')">
@@ -111,21 +100,23 @@
             <svg class="field-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>
             <input id="register-full-name" type="text" autocomplete="name" formControlName="fullName" placeholder="Sarah Connor" />
           </div>
+          @if (registerForm.controls.fullName.touched && registerForm.controls.fullName.invalid) { <small class="field-error">Enter your name.</small> }
 
-          <label for="register-email">Work Email Address</label>
+          @if (accountType() === 'BUSINESS_OWNER') {
+            <label for="register-company-name">Business Name</label>
+            <div class="input-wrap">
+              <svg class="field-icon" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M8 12h8M8 16h5"/></svg>
+              <input id="register-company-name" type="text" autocomplete="organization" formControlName="companyName" placeholder="Your business name" />
+            </div>
+            @if (registerForm.controls.companyName.touched && registerForm.controls.companyName.invalid) { <small class="field-error">Business name is required.</small> }
+          }
+
+          <label for="register-email">Email Address</label>
           <div class="input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>
-            <input id="register-email" type="email" autocomplete="email" formControlName="email" placeholder="sarah@acme-corp.io" />
+            <input id="register-email" type="email" autocomplete="email" formControlName="email" placeholder="you@example.com" />
           </div>
-
-          <label for="register-team-size">Team Size</label>
-          <select id="register-team-size" formControlName="teamSize">
-            <option value="1-10">1–10 members</option>
-            <option value="10-50">10–50 members</option>
-            <option value="51-200">51–200 members</option>
-            <option value="201-500">201–500 members</option>
-            <option value="501+">501+ members</option>
-          </select>
+          @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) { <small class="field-error">Enter a valid email address.</small> }
 
           <label for="register-password">Create Password</label>
           <div class="input-wrap">
@@ -135,8 +126,10 @@
               <svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <div class="password-strength">Password strength: <span>Weak</span> · Min 8 chars, 1 uppercase, 1 lowercase, 1 symbol</div>
-          <label class="terms-row"><input type="checkbox" formControlName="terms" /><span>I agree to Feedzony Terms of Service and Privacy Policy.</span></label>
+          @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) { <small class="field-error">Use 8–128 characters with uppercase, lowercase, a number, and a symbol.</small> }
+          <div class="password-strength">Use 8–128 characters, including uppercase, lowercase, a number, and a symbol.</div>
+          <label class="terms-row"><input type="checkbox" formControlName="termsAccepted" /><span>I agree to Feedzony Terms of Service and Privacy Policy.</span></label>
+          @if (registerForm.controls.termsAccepted.touched && registerForm.controls.termsAccepted.invalid) { <small class="field-error">You must accept the terms to create an account.</small> }
 
           <button class="primary-button" type="submit" [disabled]="isLoading()">
             {{ isLoading() ? 'Creating account…' : 'Create Feedzony Account' }} <span aria-hidden="true">→</span>
@@ -176,17 +169,6 @@
         </div>
       }
 
-      @if (mode() !== 'reset') {
-        <footer class="auth-footer">
-          <span>▣ End-to-end TLS 1.3 encrypted</span>
-          <span>System Status: <b>Online</b></span>
-          <span>Security Whitespace</span>
-        </footer>
-      } @else {
-        <footer class="auth-footer reset-auth-footer">
-          <span>▣ Trouble accessing email? Verify with SMS / TID02 Key</span>
-        </footer>
-      }
     </section>
   }
 </main>

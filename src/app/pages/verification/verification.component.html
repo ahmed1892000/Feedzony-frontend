@@ -1,0 +1,22 @@
+<main class="verification-page">
+  <a class="brand" routerLink="/">Feed<span>zony</span></a>
+  <section class="card" [attr.aria-busy]="state() === 'verifying'">
+    @switch (state()) {
+      @case ('verifying') { <div class="icon">↻</div><h1>Verifying your email</h1><p>Please wait while we confirm your verification link.</p> }
+      @case ('success') { <div class="icon success">✓</div><h1>Email verified</h1><p>{{ message() }}</p><a class="button" routerLink="/">Done</a> }
+      @case ('invalid') { <div class="icon invalid">!</div><h1>Invalid verification link</h1><p>{{ message() }}</p><a class="button secondary" routerLink="/">Return home</a> }
+      @case ('expired') { <div class="icon expired">⌛</div><h1>Link expired</h1><p>{{ message() }}</p><a class="button secondary" routerLink="/">Return home</a> }
+      @case ('error') { <div class="icon invalid">!</div><h1>Verification error</h1><p>{{ message() }}</p><button type="button" class="button" (click)="retry()">Try again</button> }
+    }
+    @if ((state() === 'expired' || state() === 'invalid') && verificationService.pending()) {
+      <button
+        type="button"
+        class="button secondary resend"
+        [disabled]="verificationService.isResending() || verificationService.resendSeconds() > 0"
+        (click)="resendVerification()"
+      >
+        {{ verificationService.isResending() ? 'Sending...' : verificationService.resendSeconds() > 0 ? 'Resend in ' + verificationService.resendSeconds() + 's' : 'Resend verification email' }}
+      </button>
+    }
+  </section>
+</main>

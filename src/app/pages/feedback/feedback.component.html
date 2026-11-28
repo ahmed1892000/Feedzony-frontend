@@ -1,36 +1,56 @@
 <div class="feedback-page">
   <div class="feedback-container">
     <a class="brand" routerLink="/" aria-label="Feedzony home">Feed<span>zony</span></a>
-
-    @if (!submitted) {
-      <h1>Share Your Experience</h1>
-      <p class="subtitle">Your feedback helps businesses improve their services.</p>
-
+    @if (isLoading()) {
+      <div class="state" role="status">Loading feedback form...</div>
+    } @else if (submitted()) {
+      <div class="success" role="status">
+        @if (verificationPending()) {
+          <div class="success-icon mail" aria-hidden="true">✉</div>
+          <h1>Check your email</h1>
+          <p>Your feedback was received. Verify <strong>{{ verificationService.pending()?.email }}</strong> to complete the submission.</p>
+        } @else {
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <h1>Thank You!</h1>
+          <p>Your feedback has been submitted successfully.</p>
+        }
+        @if (verificationPending()) {
+          <button type="button" class="resend" [disabled]="verificationService.resendSeconds() > 0 || verificationService.isResending()" (click)="resendVerification()">
+            {{ verificationService.isResending() ? 'Sending...' : verificationService.resendSeconds() > 0 ? 'Resend in ' + verificationService.resendSeconds() + 's' : 'Resend Verification' }}
+          </button>
+        } @else {
+          <button type="button" (click)="submitted.set(false)">Submit Another Feedback</button>
+        }
+        @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+      </div>
+    } @else if (errorMessage() && !project()) {
+      <div class="state error" role="alert"><div class="success-icon">!</div><h1>Feedback unavailable</h1><p>{{ errorMessage() }}</p></div>
+    } @else if (project(); as item) {
+      @if (!isActive()) {
+        <div class="state error" role="alert"><div class="success-icon">!</div><h1>Project inactive</h1><p>This feedback project is currently unavailable.</p></div>
+      } @else {
+      <span class="business">{{ item.businessName }}</span>
+      <h1>{{ item.form.title }}</h1>
+      @if (item.description) { <p class="subtitle">{{ item.description }}</p> }
+      @if (item.form.description) { <p class="subtitle">{{ item.form.description }}</p> }
       <form [formGroup]="feedbackForm" (ngSubmit)="submitFeedback()">
-        <label for="business-name">Business Name</label>
-        <input
-          id="business-name"
-          type="text"
-          formControlName="businessName"
-          placeholder="Enter business name"
-        />
-
-        <label for="customer-name">Your Name</label>
-        <input
-          id="customer-name"
-          type="text"
-          formControlName="customerName"
-          placeholder="Enter your name"
-        />
-
-        <label for="email">Email Address</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="example@email.com"
-        />
-
+        @if (item.form.collectCustomerName) {
+          <label for="customer-name">Your Name</label>
+          <input id="customer-name" type="text" formControlName="customerName" placeholder="Enter your name" />
+        }
+        @if (item.form.collectCustomerEmail || item.form.requireVerification) {
+          <label for="email">Email Address</label>
+          <input id="email" type="email" formControlName="customerEmail" placeholder="example@email.com" />
+        }
+        @if (feedbackForm.controls.customerName.touched && feedbackForm.controls.customerName.hasError('required')) {
+          <p class="error" role="alert">Please enter your name.</p>
+        }
+        @if (feedbackForm.controls.customerEmail.touched && feedbackForm.controls.customerEmail.hasError('required')) {
+          <p class="error" role="alert">Please enter your email address.</p>
+        }
+        @if (feedbackForm.controls.customerEmail.touched && feedbackForm.controls.customerEmail.hasError('email')) {
+          <p class="error" role="alert">Please enter a valid email address.</p>
+        }
         <span class="field-label" id="rating-label">Rate Your Experience</span>
         <div class="stars" role="group" aria-labelledby="rating-label">
           @for (star of [1, 2, 3, 4, 5]; track star) {
@@ -45,7 +65,7 @@
             </button>
           }
         </div>
-
+        @if (feedbackForm.controls.rating.touched && feedbackForm.controls.rating.value === 0) { <p class="error">Please select a rating.</p> }
         <label for="category">Feedback Category</label>
         <select id="category" formControlName="category">
           <option value="Service Quality">Service Quality</option>
@@ -54,28 +74,23 @@
           <option value="Pricing">Pricing</option>
           <option value="Overall Experience">Overall Experience</option>
         </select>
-
         <label for="comment">Your Feedback</label>
         <textarea
           id="comment"
           formControlName="comment"
           placeholder="Tell us about your experience..."
           rows="5"
+          maxlength="3000"
         ></textarea>
-
-        @if (feedbackForm.invalid && feedbackForm.touched) {
-          <p class="error" role="alert">Please complete all required fields correctly.</p>
+        @if (feedbackForm.controls.comment.touched && feedbackForm.controls.comment.hasError('minlength')) {
+          <p class="error" role="alert">Please write at least 10 characters.</p>
         }
-
-        <button type="submit" class="submit-button">Submit Feedback</button>
+        <div class="counter">{{ feedbackForm.controls.comment.value.length }}/3000</div>
+        @if (feedbackForm.invalid && feedbackForm.touched) { <p class="error" role="alert">Please complete all required fields correctly.</p> }
+        @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+        <button type="submit" class="submit-button" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Submitting...' : 'Submit Feedback' }}</button>
       </form>
-    } @else {
-      <div class="success" role="status">
-        <div class="success-icon" aria-hidden="true">✓</div>
-        <h1>Thank You!</h1>
-        <p>Your feedback has been submitted successfully.</p>
-        <button type="button" (click)="submitted = false">Submit Another Feedback</button>
-      </div>
+      }
     }
   </div>
 </div>

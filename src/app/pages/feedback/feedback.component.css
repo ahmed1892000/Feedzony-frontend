@@ -142,3 +142,55 @@ textarea:focus {
     padding: 25px;
   }
 }
+
+.business {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #3978ef;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.state {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  color: #667085;
+}
+
+.state h1 {
+  margin-bottom: 8px;
+}
+
+.counter {
+  margin-top: 6px;
+  color: #98a2b3;
+  font-size: 11px;
+  text-align: right;
+}
+
+.mail {
+  color: #3978ef !important;
+  background: #edf3ff !important;
+}
+
+.resend {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  border: 1px solid #3978ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #3978ef;
+  font-weight: 700;
+}
+
+.resend:disabled,
+.submit-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}

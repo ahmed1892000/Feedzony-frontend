@@ -28,6 +28,9 @@ describe('AuthService', () => {
         email: 'ada@example.com',
         firstName: 'Ada',
         lastName: 'Lovelace',
+        accountType: 'BUSINESS_OWNER',
+        fullName: 'Ada Lovelace',
+        companyName: 'Analytical Engines',
       },
       accessToken: 'access-token',
       refreshToken: 'refresh-token',
@@ -37,12 +40,14 @@ describe('AuthService', () => {
 
     service
       .register({
+        accountType: 'BUSINESS_OWNER',
         firstName: 'Ada',
         lastName: 'Lovelace',
         email: 'ada@example.com',
         password: 'correct horse battery staple',
-        accountType: 'BUSINESS_OWNER',
-        teamSize: '10-50',
+        fullName: 'Ada Lovelace',
+        companyName: 'Analytical Engines',
+        termsAccepted: true,
       })
       .subscribe();
 
@@ -51,12 +56,14 @@ describe('AuthService', () => {
     );
     expect(registerRequest.request.method).toBe('POST');
     expect(registerRequest.request.body).toEqual({
+      accountType: 'BUSINESS_OWNER',
       firstName: 'Ada',
       lastName: 'Lovelace',
       email: 'ada@example.com',
       password: 'correct horse battery staple',
-      accountType: 'BUSINESS_OWNER',
-      teamSize: '10-50',
+      fullName: 'Ada Lovelace',
+      companyName: 'Analytical Engines',
+      termsAccepted: true,
     });
     registerRequest.flush(response);
 

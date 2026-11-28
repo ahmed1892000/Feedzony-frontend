@@ -1,0 +1,47 @@
+<section class="subscription-panel" aria-labelledby="subscription-heading">
+  <div class="panel-heading">
+    <div>
+      <span class="eyebrow">ACCOUNT BILLING</span>
+      <h2 id="subscription-heading">Subscription</h2>
+    </div>
+    <a routerLink="/billing/pricing">View plans</a>
+  </div>
+
+  @if (isLoading()) {
+    <p role="status">Loading subscription…</p>
+  } @else if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+    <button type="button" class="secondary" (click)="loadSubscription()">Retry</button>
+  } @else if (subscription(); as current) {
+    <div class="subscription-overview">
+      <div>
+        <span class="label">Current plan</span>
+        <strong>{{ current.planName }}</strong>
+      </div>
+      <span
+        class="status"
+        [class.warning]="statusView(current.status).tone === 'warning'"
+        [class.danger]="statusView(current.status).tone === 'danger'"
+      >{{ statusView(current.status).label }}</span>
+    </div>
+    <p class="description">{{ statusView(current.status).description }}</p>
+    <dl>
+      <div><dt>Billing interval</dt><dd>{{ current.billingInterval }}</dd></div>
+      <div><dt>Billing period ends</dt><dd>{{ formatDate(current.currentPeriodEnd) }}</dd></div>
+      <div><dt>Next renewal</dt><dd>{{ formatDate(current.nextRenewalAt) }}</dd></div>
+      @if (current.cancelledAt) {
+        <div><dt>Cancelled</dt><dd>{{ formatDate(current.cancelledAt) }}</dd></div>
+      }
+    </dl>
+    @if (recurringCapability()) {
+      <p class="description">{{ recurringCapability() }}. Subscription management actions are unavailable until recurring billing is enabled.</p>
+    }
+    <a class="secondary" routerLink="/billing/payments">View payment history</a>
+  } @else {
+    <div class="empty">
+      <strong>No subscription yet</strong>
+      <p>Choose a plan to start using Feedzony billing features.</p>
+      <a routerLink="/billing/pricing">Explore plans</a>
+    </div>
+  }
+</section>

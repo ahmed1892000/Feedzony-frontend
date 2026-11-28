@@ -1,60 +1,50 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartData, ChartOptions } from 'chart.js';
-import { AuthActionsComponent } from '../../core/components/auth-actions.component';
-import { FeedbackService } from '../../core/services/feedback.service';
-
-const CATEGORIES = ['Product', 'Support', 'Content', 'Other'];
-const CATEGORY_COLORS = ['#df6947', '#e9b568', '#739a7d', '#a8a0bd'];
+import { Project } from '../../core/models/project.model';
+import { ApiService } from '../../core/services/api.service';
+import { ProjectService } from '../../core/services/project.service';
+import { SubscriptionPanelComponent } from '../../features/billing/components/subscription-panel/subscription-panel.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [AuthActionsComponent, BaseChartDirective, DatePipe, DecimalPipe, RouterLink],
+  standalone: true,
+  imports: [DatePipe, RouterLink, SubscriptionPanelComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {
-  private readonly feedbackService = inject(FeedbackService);
+  private readonly projectService = inject(ProjectService);
+  private readonly api = inject(ApiService);
 
-  readonly feedback = this.feedbackService.feedback;
-  readonly totalCount = this.feedbackService.totalCount;
-  readonly averageRating = this.feedbackService.averageRating;
-  readonly categories = computed(() =>
-    [...this.categoryCounts().keys()].map((name, index) => ({
-      name,
-      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
-    })),
+  readonly projects = signal<Project[]>([]);
+  readonly isLoading = signal(true);
+  readonly errorMessage = signal('');
+  readonly recentProjects = computed(() =>
+    [...this.projects()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5),
   );
-  readonly activeCategoryCount = computed(
-    () => [...this.categoryCounts().values()].filter((count) => count > 0).length,
+  readonly totalFeedback = computed(() =>
+    this.projects().reduce(
+      (sum, project) =>
+        sum + (project._count?.feedbacks ?? project.feedbackCount ?? 0),
+      0,
+    ),
   );
-  readonly categoryCounts = computed(() => {
-    const counts = new Map<string, number>(CATEGORIES.map((category) => [category, 0]));
-    for (const entry of this.feedback()) {
-      counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
-    }
-    return counts;
-  });
 
-  readonly chartData = computed<ChartData<'doughnut'>>(() => ({
-    labels: this.categories().map((category) => category.name),
-    datasets: [
-      {
-        data: this.categories().map((category) => this.categoryCounts().get(category.name) ?? 0),
-        backgroundColor: this.categories().map((category) => category.color),
-        borderWidth: 0,
-        hoverOffset: 5,
+  constructor() {
+    this.projectService.getProjects().subscribe({
+      next: (projects) => {
+        this.projects.set(projects);
+        this.isLoading.set(false);
       },
-    ],
-  }));
-  readonly chartOptions: ChartOptions<'doughnut'> = {
-    cutout: '72%',
-    plugins: {
-      legend: { display: false },
-      tooltip: { enabled: true },
-    },
-    maintainAspectRatio: false,
-  };
+      error: (error: unknown) => {
+        this.errorMessage.set(this.api.getErrorMessage(error));
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  feedbackCount(project: Project): number {
+    return project._count?.feedbacks ?? project.feedbackCount ?? 0;
+  }
 }

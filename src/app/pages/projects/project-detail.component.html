@@ -1,0 +1,56 @@
+<div class="detail-page">
+  <main>
+    <a class="back" routerLink="/projects">← Back to projects</a>
+    @if (isLoading()) { <div class="panel loading">Loading project...</div> }
+    @else if (errorMessage()) { <div class="panel error" role="alert">{{ errorMessage() }}</div> }
+    @else if (project(); as item) {
+      <div class="heading">
+        <div><span class="eyebrow">PROJECT DETAILS</span><h1>{{ item.name }}</h1><p>{{ item.businessName }}</p></div>
+        <div class="header-actions">
+          @if (publicUrl(); as url) {
+            <button type="button" (click)="copy()">{{ copied() ? 'Copied!' : 'Copy Link' }}</button>
+            <a [href]="url" target="_blank" rel="noopener">Open Public Form</a>
+          } @else {
+            <span role="status">Public link unavailable</span>
+          }
+        </div>
+      </div>
+      @if (isEditing()) {
+        <form class="panel edit-form" [formGroup]="editForm" (ngSubmit)="save()">
+          <h2>Edit Project</h2>
+          <label>Project name<input formControlName="name" /></label>
+          <label>Business name<input formControlName="businessName" /></label>
+          <label>Description<textarea formControlName="description" rows="4"></textarea></label>
+          <fieldset class="settings">
+            <legend>Feedback form settings</legend>
+            <label><span>Collect customer name</span><input type="checkbox" formControlName="collectCustomerName" /></label>
+            <label><span>Collect customer email</span><input type="checkbox" formControlName="collectCustomerEmail" /></label>
+            <label><span>Require email verification</span><input type="checkbox" formControlName="requireVerification" /></label>
+            <label><span>Allow anonymous feedback</span><input type="checkbox" formControlName="allowAnonymous" /></label>
+          </fieldset>
+          <div class="actions"><button type="button" class="secondary" [disabled]="isSaving()" (click)="isEditing.set(false)">Cancel</button><button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save Changes' }}</button></div>
+        </form>
+      } @else {
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-title"><h2>Overview</h2><span [class.inactive]="item.status === 'INACTIVE'">{{ item.status }}</span></div>
+            <dl><div><dt>Description</dt><dd>{{ item.description || 'No description' }}</dd></div><div><dt>Created</dt><dd>{{ item.createdAt | date:'MMM d, y' }}</dd></div><div><dt>Submissions</dt><dd>{{ item._count?.feedbacks ?? item.feedbackCount ?? 0 }}</dd></div></dl>
+          </section>
+          <section class="panel">
+            <h2>Public link</h2>
+            @if (publicUrl(); as url) {
+              <div class="link-box"><code>{{ url }}</code><button type="button" (click)="copy()">Copy</button></div>
+            } @else {
+              <p role="status">A public link has not been generated for this project.</p>
+            }
+          </section>
+          <section class="panel">
+            <h2>Feedback form</h2>
+            @if (item.form; as form) { <dl><div><dt>Title</dt><dd>{{ form.title }}</dd></div><div><dt>Collect name</dt><dd>{{ form.collectCustomerName ? 'Yes' : 'No' }}</dd></div><div><dt>Collect email</dt><dd>{{ form.collectCustomerEmail ? 'Yes' : 'No' }}</dd></div><div><dt>Email verification</dt><dd>{{ form.requireVerification ? 'Required' : 'Not required' }}</dd></div><div><dt>Anonymous</dt><dd>{{ form.allowAnonymous ? 'Allowed' : 'Not allowed' }}</dd></div></dl> }
+          </section>
+        </div>
+        <div class="footer-actions"><button type="button" (click)="isEditing.set(true)">Edit Project</button><button type="button" class="delete" [disabled]="isDeleting()" (click)="deleteProject()">{{ isDeleting() ? 'Deleting...' : 'Delete Project' }}</button></div>
+      }
+    }
+  </main>
+</div>

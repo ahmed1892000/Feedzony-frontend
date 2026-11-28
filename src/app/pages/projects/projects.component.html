@@ -1,0 +1,48 @@
+<div class="projects-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/"><span class="brand-mark">f</span>feedzony</a>
+    <nav>
+      <a routerLink="/dashboard">Dashboard</a>
+      <a class="active" routerLink="/projects">Projects</a>
+      <a routerLink="/auth?mode=login">Account</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="heading">
+      <div><span class="eyebrow">PROJECT MANAGEMENT</span><h1>My Projects</h1></div>
+      <a class="primary" routerLink="/projects/create"><span>+</span> Create Project</a>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading" role="status">Loading projects...</div>
+    } @else if (errorMessage()) {
+      <div class="error-state" role="alert"><strong>Could not load projects</strong><p>{{ errorMessage() }}</p><button type="button" (click)="load()">Try again</button></div>
+    } @else if (projects().length === 0) {
+      <div class="empty"><span class="empty-icon">+</span><h2>Create your first project</h2><p>Set up a feedback form and share a public link with your customers.</p><a class="primary" routerLink="/projects/create">Create Project</a></div>
+    } @else {
+      <div class="project-grid">
+        @for (project of projects(); track project.id) {
+          <article class="project-card">
+            <div class="card-heading">
+              <div><h2>{{ project.name }}</h2><p>{{ project.businessName }}</p></div>
+              <span class="status" [class.inactive]="project.status === 'INACTIVE'">{{ project.status }}</span>
+            </div>
+            @if (project.description) { <p class="description">{{ project.description }}</p> }
+            <div class="metrics"><span><strong>{{ feedbackCount(project) }}</strong> submissions</span><span>Created {{ project.createdAt | date:'MMM d, y' }}</span></div>
+            <div class="actions">
+              <a [routerLink]="['/projects', project.id]">View</a>
+              @if (publicUrl(project); as url) {
+                <button type="button" (click)="copy(project)">{{ copiedId() === project.id ? 'Copied!' : 'Copy Link' }}</button>
+                <a [href]="url" target="_blank" rel="noopener">Open Form</a>
+              } @else {
+                <span class="error" role="status">Public link unavailable</span>
+              }
+              <button class="danger" type="button" (click)="deleteProject(project)">Delete</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </main>
+</div>

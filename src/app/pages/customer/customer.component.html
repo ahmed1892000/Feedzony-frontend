@@ -1,0 +1,71 @@
+<div class="customer-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/">Feedzony</a>
+    <div class="account">
+      <span>{{ user()?.firstName || user()?.fullName || user()?.email }}</span>
+      <button type="button" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <span class="eyebrow">CUSTOMER ACCOUNT</span>
+    <h1>Share your experience</h1>
+    <p class="intro">Open a business's public feedback link to leave a rating and review.</p>
+
+    <section class="panel submit-panel" aria-labelledby="submit-title">
+      <div class="icon" aria-hidden="true">★</div>
+      <h2 id="submit-title">Submit feedback</h2>
+      <p>Paste the feedback link shared by the business, or enter its public slug.</p>
+      <form [formGroup]="feedbackLinkForm" (ngSubmit)="openFeedbackForm()">
+        <label for="feedback-link">Feedback link or slug</label>
+        <div class="input-row">
+          <input id="feedback-link" formControlName="feedbackLink" placeholder="https://feedzony.com/feedback/your-business" />
+          <button type="submit">Continue</button>
+        </div>
+        @if (feedbackLinkForm.controls.feedbackLink.touched && feedbackLinkForm.controls.feedbackLink.invalid) {
+          <small class="error">Enter the business feedback link.</small>
+        }
+        @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+      </form>
+    </section>
+
+    <section class="notice" role="note">
+      <h2>Businesses accepting feedback</h2>
+      @if (businesses().length) {
+        @for (business of businesses(); track business.businessName) {
+          <div class="business-row">
+            <strong>{{ business.businessName }}</strong>
+            @if (business.projects.length) {
+              @for (project of business.projects; track project.id) {
+                <span>{{ project.name }}</span>
+                <div class="business-actions">
+                  <button type="button" (click)="loadReviews(project.publicSlug)">View reviews</button>
+                  <button type="button" (click)="openFeedbackFormFromSlug(project.publicSlug)">Submit review</button>
+                </div>
+              }
+            } @else {
+              <span>No active feedback projects yet.</span>
+            }
+          </div>
+        }
+      } @else {
+        <p>No active business projects are available yet.</p>
+      }
+    </section>
+
+    <section class="notice" role="note">
+      <h2>Verified community reviews</h2>
+      @if (reviews().length) {
+        @for (review of reviews(); track review.id) {
+          <article class="review-row">
+            <strong>{{ review.rating }}/5 · {{ review.category }}</strong>
+            <p>{{ review.comment }}</p>
+            <small>{{ review.customerName || 'Anonymous customer' }}</small>
+          </article>
+        }
+      } @else {
+        <p>{{ selectedBusiness() ? 'No verified reviews have been posted yet.' : 'Select a business to view its verified reviews.' }}</p>
+      }
+    </section>
+  </main>
+</div>

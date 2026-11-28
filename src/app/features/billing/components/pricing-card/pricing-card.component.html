@@ -1,0 +1,53 @@
+<article class="pricing-card" [class.recommended]="plan().recommended">
+  @if (plan().recommended) {
+    <span class="recommended-label">Recommended</span>
+  }
+
+  @if (isCurrentPlan()) {
+    <span class="current-label">Current plan</span>
+  }
+
+  <div class="card-heading">
+    <h2>{{ plan().name }}</h2>
+    @if (plan().description) {
+      <p>{{ plan().description }}</p>
+    }
+  </div>
+
+  <div class="price" [attr.aria-label]="plan().name + ' price'">
+    @if (price() !== null && plan().currency) {
+      <strong>{{ formatAmount(price()!, plan().currency!) }}</strong>
+      <span>/ {{ plan().billingInterval }}</span>
+    } @else {
+      <strong>Price unavailable</strong>
+    }
+  </div>
+
+  @if (plan().features.length) {
+    <ul class="features" aria-label="Included features">
+      @for (feature of plan().features; track feature) {
+        <li><span aria-hidden="true">✓</span>{{ feature }}</li>
+      }
+    </ul>
+  }
+
+  @if (limitEntries().length) {
+    <div class="limits">
+      <h3>Usage limits</h3>
+      @for (limit of limitEntries(); track limit[0]) {
+        <div>
+          <span>{{ formatLimitKey(limit[0]) }}</span>
+          <strong>{{ formatLimitValue(limit[1]) }}</strong>
+        </div>
+      }
+    </div>
+  }
+
+  <button
+    type="button"
+    [disabled]="loading() || !canSelect()"
+    (click)="selectPlan.emit(plan())"
+  >
+    {{ loading() ? 'Loading…' : actionLabel() }}
+  </button>
+</article>

@@ -8,8 +8,9 @@ import {
   LogoutResponse,
   RegisterRequest,
 } from '../models/auth.model';
+import { environment } from '../../../environments/environment';
 
-const AUTH_API_URL = 'http://localhost:3000/api/v1/auth';
+const AUTH_API_URL = `${environment.apiUrl}/auth`;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -46,6 +47,10 @@ export class AuthService {
 
   getAccessToken(): string | null {
     return this.accessToken();
+  }
+
+  clearLocalSession(): void {
+    this.clearSession();
   }
 
   private setSession(response: AuthTokensResponse): void {

@@ -1,0 +1,35 @@
+<div class="create-page">
+  <div class="shell">
+    <a class="back" routerLink="/projects">← Back to projects</a>
+    <div class="card">
+      <span class="eyebrow">NEW FEEDBACK PROJECT</span>
+      <h1>Create Project</h1>
+      <p class="intro">Configure a public feedback form for your business.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="field">
+          <label for="name">Project name</label>
+          <input id="name" formControlName="name" placeholder="Customer Feedback" />
+          @if (form.controls.name.touched && form.controls.name.invalid) { <small>Use at least 3 characters.</small> }
+        </div>
+        <div class="field">
+          <label for="businessName">Business name</label>
+          <input id="businessName" formControlName="businessName" placeholder="Example Business" />
+          @if (form.controls.businessName.touched && form.controls.businessName.invalid) { <small>Business name is required.</small> }
+        </div>
+        <div class="field">
+          <label for="description">Description <span>Optional</span></label>
+          <textarea id="description" formControlName="description" rows="4" placeholder="Tell customers what this form is for"></textarea>
+        </div>
+        <fieldset>
+          <legend>Feedback form settings</legend>
+          <label class="toggle"><span><strong>Collect customer name</strong><small>Ask for the customer's name</small></span><input type="checkbox" formControlName="collectCustomerName" /></label>
+          <label class="toggle"><span><strong>Collect customer email</strong><small>Ask for the customer's email address</small></span><input type="checkbox" formControlName="collectCustomerEmail" /></label>
+          <label class="toggle"><span><strong>Require email verification</strong><small>Customers verify before feedback is approved</small></span><input type="checkbox" formControlName="requireVerification" /></label>
+          <label class="toggle"><span><strong>Allow anonymous feedback</strong><small>Submission does not require identity details</small></span><input type="checkbox" formControlName="allowAnonymous" /></label>
+        </fieldset>
+        @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+        <div class="form-actions"><a routerLink="/projects">Cancel</a><button type="submit" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Creating...' : 'Create Project' }}</button></div>
+      </form>
+    </div>
+  </div>
+</div>

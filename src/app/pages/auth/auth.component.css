@@ -127,6 +127,11 @@ h1 { margin: 15px 28px 5px; color: #242939; font-size: 19px; line-height: 1.2; l
 }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #edf0f4; }
 .divider span { padding: 0 9px; white-space: nowrap; }
+.login-role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 28px 4px; }
+.login-role { min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: 7px 10px; border: 1px solid #dfe4ec; border-radius: 6px; background: #fff; color: #343b48; text-align: left; cursor: pointer; }
+.login-role.selected { border-color: #6978ee; background: #fbfbff; box-shadow: 0 0 0 1px #6978ee; }
+.login-role strong { font-size: 9px; }
+.login-role small { margin-top: 3px; color: #6f7785; font-size: 7px; }
 
 form { margin: 0 28px; }
 form label { display: block; margin: 8px 0 5px; color: #2e3442; font-size: 9px; font-weight: 700; }
@@ -313,6 +318,8 @@ input:focus, select:focus { border-color: #6375ed; box-shadow: 0 0 0 2px rgba(99
 .error-message, .success-message { margin: 8px 28px 0; padding: 7px 9px; border-radius: 5px; font-size: 8px; line-height: 1.35; }
 .error-message { border: 1px solid #f2c8c5; background: #fff5f4; color: #a3332a; }
 .success-message { border: 1px solid #bce8c9; background: #effaf3; color: #237244; }
+.retry-button { display: block; margin: 8px 28px 0; padding: 0; border: 0; background: transparent; color: #5267ee; font-size: 9px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.retry-button:disabled { opacity: .6; cursor: wait; }
 
 .logout-panel { padding: 0 28px 28px; text-align: center; }
 .logout-panel .brand-header { height: 68px; margin: 0 -28px 20px; }
@@ -333,6 +340,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .mode-tabs { margin-left: 18px; margin-right: 18px; }
   form { margin-left: 18px; margin-right: 18px; }
   .divider { margin-left: 18px; margin-right: 18px; }
+  .login-role-options { margin-left: 18px; margin-right: 18px; }
   .account-types { margin-left: 18px; margin-right: 18px; }
   .account-label { margin-left: 18px; }
   .mfa-note, .create-account { margin-left: 18px; margin-right: 18px; }

@@ -1,5 +1,8 @@
 <div class="auth-actions">
   @if (user()) {
+    <a class="auth-link" [routerLink]="user()?.accountType === 'CUSTOMER' ? '/customer' : '/dashboard'">
+      {{ user()?.accountType === 'CUSTOMER' ? 'Customer Portal' : 'Business Dashboard' }}
+    </a>
     <button type="button" class="auth-link logout-link" [disabled]="isLoading()" (click)="logout()">
       {{ isLoading() ? 'Logging out…' : 'Log out' }}
     </button>

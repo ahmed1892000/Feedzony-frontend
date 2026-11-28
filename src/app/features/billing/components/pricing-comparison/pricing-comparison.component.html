@@ -1,0 +1,51 @@
+@if (plans().length) {
+  <section class="comparison" aria-labelledby="comparison-title">
+    <div class="heading">
+      <span>COMPARE PLANS</span>
+      <h2 id="comparison-title">Find the right fit</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Plan</th>
+            @for (plan of plans(); track plan.id) {
+              <th scope="col">
+                <strong>{{ plan.name }}</strong>
+                <span>
+                  @if (price(plan) !== null && plan.currency) {
+                    {{ formatAmount(price(plan)!, plan.currency) }} / {{ plan.billingInterval }}
+                  } @else {
+                    Price unavailable
+                  }
+                </span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (key of limitKeys(); track key) {
+            <tr>
+              <th scope="row">{{ limitLabel(key) }}</th>
+              @for (plan of plans(); track plan.id) {
+                <td>{{ limitValue(plan, key) }}</td>
+              }
+            </tr>
+          }
+          @if (plans()[0]?.features.length) {
+            <tr>
+              <th scope="row">Features</th>
+              @for (plan of plans(); track plan.id) {
+                <td>
+                  @for (feature of plan.features; track feature) {
+                    <span>{{ feature }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

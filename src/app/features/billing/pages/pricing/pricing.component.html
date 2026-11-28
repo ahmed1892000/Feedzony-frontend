@@ -1,0 +1,72 @@
+<div class="pricing-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Feedzony home">
+      <span class="brand-mark">f</span>
+      <span>feedzony</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a routerLink="/dashboard">Dashboard</a>
+      <a routerLink="/billing/pricing" class="active">Pricing</a>
+      <a routerLink="/auth" [queryParams]="{ mode: 'login' }">Account</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">FEEDZONY PLANS</span>
+      <h1>Choose the right plan for your growth</h1>
+      <p>Power your feedback workflow with the tools and insights your business needs.</p>
+      <app-billing-toggle
+        [cycle]="cycle()"
+        [yearlyEnabled]="false"
+        (cycleChange)="setCycle($event)"
+      />
+    </section>
+
+    @if (isLoading()) {
+      <div class="loading" role="status">Loading plans…</div>
+    } @else if (errorMessage()) {
+      <div class="error-state" role="alert">
+        <strong>Plans could not be loaded</strong>
+        <p>{{ errorMessage() }}</p>
+      </div>
+    } @else if (plans().length) {
+      <section class="pricing-grid" aria-label="Subscription plans">
+        @for (plan of plans(); track plan.id) {
+          @if (plan.available) {
+            <app-pricing-card
+              [plan]="plan"
+              [cycle]="cycle()"
+              [subscription]="subscription()"
+              [loading]="checkoutStatus() === 'loading' || checkoutStatus() === 'redirecting'"
+              (selectPlan)="selectPlan($event)"
+            />
+          }
+        }
+      </section>
+
+      @if (checkoutStatus() === 'loading') {
+        <p class="selection-confirmation" role="status">Preparing secure checkout…</p>
+      } @else if (checkoutStatus() === 'redirecting') {
+        <p class="selection-confirmation" role="status">Redirecting to secure checkout…</p>
+      } @else if (checkoutStatus() === 'failed') {
+        <div class="checkout-error" role="alert">
+          <span>{{ checkoutError() }}</span>
+          <button type="button" (click)="retryCheckout()">Try again</button>
+        </div>
+      } @if (selectedPlan() && checkoutStatus() === 'idle') {
+        <p class="selection-confirmation" role="status">
+          {{ selectedPlan()?.name }} selected.
+        </p>
+      }
+
+      <app-pricing-comparison [plans]="availablePlans()" [cycle]="cycle()" />
+      <app-pricing-faq />
+    } @else {
+      <div class="empty-state">
+        <strong>No plans are available</strong>
+        <p>Subscription plans will appear here when the billing backend provides them.</p>
+      </div>
+    }
+  </main>
+</div>

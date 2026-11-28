@@ -5,11 +5,12 @@
     <nav aria-label="Main navigation">
       <a href="#features">Features</a>
       <a href="#about">About</a>
+      <a routerLink="/billing/pricing">Pricing</a>
       <a routerLink="/dashboard">Dashboard</a>
       <app-auth-actions />
     </nav>
 
-    <a routerLink="/feedback" class="nav-button">Give Feedback</a>
+    <a routerLink="/auth" [queryParams]="{ mode: 'login' }" class="nav-button">Give Feedback</a>
   </header>
 
   <main>
@@ -28,7 +29,7 @@
         </p>
 
         <div class="hero-buttons">
-          <a routerLink="/feedback" class="primary-button">Share Your Feedback</a>
+          <a routerLink="/auth" [queryParams]="{ mode: 'login' }" class="primary-button">Share Your Feedback</a>
           <a routerLink="/dashboard" class="secondary-button">Business Dashboard</a>
         </div>
       </div>
@@ -83,11 +84,11 @@
           together into a quick overview.
         </p>
         <p>
-          You can create an account or log in to the connected authentication
-          service. Feedback submissions in this version are saved in this
-          browser, so they are not yet shared across devices or accounts.
+          Customer and business-owner accounts have separate access. Customers
+          can open a business's public feedback link to leave a review without
+          signing in.
         </p>
-        <a routerLink="/feedback" class="details-link">Tell us about your experience <span aria-hidden="true">→</span></a>
+        <a routerLink="/auth" [queryParams]="{ mode: 'login' }" class="details-link">Tell us about your experience <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>

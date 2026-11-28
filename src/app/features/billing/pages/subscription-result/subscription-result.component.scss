@@ -1,0 +1,13 @@
+:host { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: #f7f9fc; color: #17233a; font-family: Arial, sans-serif; }
+.result-page { width: min(520px, 100%); }
+.result-card { padding: 42px; border: 1px solid #e3e8f0; border-radius: 20px; background: #fff; box-shadow: 0 18px 48px rgb(23 35 58 / 8%); text-align: center; }
+.result-icon { width: 52px; height: 52px; display: grid; place-items: center; margin: 0 auto 20px; border-radius: 50%; background: #e8f8ef; color: #16813b; font-size: 24px; font-weight: 800; }
+.result-icon.cancelled { background: #f1f3f5; color: #667085; }
+.eyebrow { color: #3978ef; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+h1 { margin: 11px 0; font-size: 30px; }
+p { color: #667085; line-height: 1.7; }
+.error { color: #b42318; }
+.status-description,.renewal { font-size: 13px; }
+.primary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 18px; padding: 0 18px; border-radius: 9px; background: #3978ef; color: #fff; font-weight: 800; text-decoration: none; }
+.primary-button:focus-visible { outline: 3px solid rgb(57 120 239 / 25%); outline-offset: 3px; }
+.secondary-link { display: block; margin-top: 14px; color: #3978ef; font-size: 13px; font-weight: 700; text-decoration: none; }

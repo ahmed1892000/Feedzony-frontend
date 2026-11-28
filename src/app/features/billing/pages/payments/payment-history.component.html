@@ -1,0 +1,42 @@
+<main class="billing-page">
+  <a class="back-link" routerLink="/dashboard">← Dashboard</a>
+  <header>
+    <span class="eyebrow">ACCOUNT BILLING</span>
+    <h1>Payment history</h1>
+    <p>Payment statuses are updated by verified Paymob notifications.</p>
+  </header>
+
+  @if (isLoading()) {
+    <p role="status">Loading payments…</p>
+  } @else if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+    <button type="button" class="button" (click)="load()">Retry</button>
+  } @else if (history(); as result) {
+    @if (result.data.length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Reference</th></tr>
+          </thead>
+          <tbody>
+            @for (payment of result.data; track payment.id) {
+              <tr>
+                <td>{{ formatDate(payment.paidAt) }}</td>
+                <td>{{ formatAmount(payment.amount, payment.currency) }}</td>
+                <td><span class="status">{{ payment.status }}</span></td>
+                <td>{{ payment.paymobTransactionId || 'Pending' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Payment history pages">
+        <button type="button" class="button" [disabled]="result.pagination.page <= 1" (click)="changePage(result.pagination.page - 1)">Previous</button>
+        <span>Page {{ result.pagination.page }} of {{ result.pagination.totalPages }}</span>
+        <button type="button" class="button" [disabled]="result.pagination.page >= result.pagination.totalPages" (click)="changePage(result.pagination.page + 1)">Next</button>
+      </nav>
+    } @else {
+      <section class="empty-state"><h2>No payments yet</h2><p>Completed and pending payment records will appear here.</p><a routerLink="/billing/pricing">View plans</a></section>
+    }
+  }
+</main>

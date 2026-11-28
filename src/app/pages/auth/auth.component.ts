@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AccountType } from '../../core/models/auth.model';
 import { AuthService } from '../../core/services/auth.service';
 
 type AuthMode = 'login' | 'register' | 'reset';
@@ -17,12 +18,15 @@ export class AuthComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly mode = signal<AuthMode>('login');
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
+  readonly canRetryRegistration = signal(false);
   readonly successMessage = signal('');
-  readonly accountType = signal<'CUSTOMER' | 'BUSINESS_OWNER'>('BUSINESS_OWNER');
+  readonly accountType = signal<AccountType>('CUSTOMER');
+  readonly loginAccountType = signal<AccountType>('CUSTOMER');
   readonly showLoginPassword = signal(false);
   readonly showRegisterPassword = signal(false);
   readonly user = this.authService.user;
@@ -34,10 +38,18 @@ export class AuthComponent {
 
   readonly registerForm = this.formBuilder.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
-    teamSize: ['10-50', Validators.required],
+    companyName: [''],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
-    terms: [false, Validators.requiredTrue],
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.maxLength(128),
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])\S{8,128}$/),
+      ],
+    ],
+    termsAccepted: [false, Validators.requiredTrue],
   });
 
   readonly resetForm = this.formBuilder.nonNullable.group({
@@ -56,11 +68,28 @@ export class AuthComponent {
   selectMode(mode: AuthMode): void {
     this.mode.set(mode);
     this.errorMessage.set('');
+    this.canRetryRegistration.set(false);
     this.successMessage.set('');
   }
 
   selectAccountType(accountType: 'CUSTOMER' | 'BUSINESS_OWNER'): void {
     this.accountType.set(accountType);
+    this.setCompanyNameValidation(accountType);
+  }
+
+  selectLoginAccountType(accountType: AccountType): void {
+    this.loginAccountType.set(accountType);
+    this.errorMessage.set('');
+  }
+
+  private setCompanyNameValidation(accountType: AccountType): void {
+    const companyName = this.registerForm.controls.companyName;
+    companyName.setValidators(
+      accountType === 'BUSINESS_OWNER'
+        ? [Validators.required, Validators.maxLength(200)]
+        : [Validators.maxLength(200)],
+    );
+    companyName.updateValueAndValidity();
   }
 
   login(): void {
@@ -71,8 +100,24 @@ export class AuthComponent {
 
     this.isLoading.set(true);
     this.errorMessage.set('');
-    this.authService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => this.isLoading.set(false),
+    this.authService.login({
+      ...this.loginForm.getRawValue(),
+      accountType: this.loginAccountType(),
+    }).subscribe({
+      next: (response) => {
+        this.isLoading.set(false);
+        const accountType = response.user.accountType;
+        if (accountType !== this.loginAccountType()) {
+          this.errorMessage.set(
+            `This account is registered as a ${accountType === 'CUSTOMER' ? 'customer' : 'business owner'}. Select that account type and sign in again.`,
+          );
+          this.authService.logout().subscribe({
+            error: () => this.authService.clearLocalSession(),
+          });
+          return;
+        }
+        this.navigateForAccountType(accountType);
+      },
       error: (error: unknown) => this.handleError(error, 'Login failed. Please try again.'),
     });
   }
@@ -85,19 +130,40 @@ export class AuthComponent {
 
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.canRetryRegistration.set(false);
     const registration = this.registerForm.getRawValue();
     const [firstName, ...lastNameParts] = registration.fullName.trim().split(/\s+/);
-    this.authService.register({
+    const request = {
+      accountType: this.accountType(),
       email: registration.email,
       password: registration.password,
-      accountType: this.accountType(),
-      teamSize: registration.teamSize,
+      fullName: registration.fullName.trim(),
+      ...(this.accountType() === 'BUSINESS_OWNER'
+        ? { companyName: registration.companyName.trim() }
+        : {}),
+      termsAccepted: true as const,
       firstName,
       lastName: lastNameParts.join(' ') || undefined,
-    }).subscribe({
-      next: () => this.isLoading.set(false),
-      error: (error: unknown) => this.handleError(error, 'Registration failed. Please try again.'),
+    };
+    this.authService.register(request).subscribe({
+      next: (response) => {
+        this.isLoading.set(false);
+        this.navigateForAccountType(response.user.accountType);
+      },
+      error: (error: unknown) => {
+        this.handleError(error, 'Registration failed. Please try again.');
+        if (error instanceof HttpErrorResponse && error.status === 503) {
+          this.errorMessage.set(
+            'Registration is temporarily unavailable. Please try again in a moment.',
+          );
+          this.canRetryRegistration.set(true);
+        }
+      },
     });
+  }
+
+  retryRegistration(): void {
+    if (this.canRetryRegistration()) this.register();
   }
 
   resetPassword(): void {
@@ -148,5 +214,28 @@ export class AuthComponent {
             : fallback,
       );
     }
+  }
+
+  private navigateForAccountType(accountType: AccountType): void {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    const plan = this.route.snapshot.queryParamMap.get('plan');
+    const billingCycle = this.route.snapshot.queryParamMap.get('billingCycle');
+    if (returnUrl === '/billing/success') {
+      void this.router.navigate(['/billing/success']);
+      return;
+    }
+
+    if (returnUrl === '/billing/pricing' && plan) {
+      void this.router.navigate(['/billing/pricing'], {
+        queryParams: {
+          plan,
+          billingCycle,
+          continueCheckout: '1',
+        },
+      });
+      return;
+    }
+
+    void this.router.navigate([accountType === 'CUSTOMER' ? '/customer' : '/dashboard']);
   }
 }
